@@ -109,6 +109,29 @@
     <!-- Toast de Notificação (Substitui alert/confirm) -->
     <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md"></div>
 
+    <!-- Modal de Diagnóstico Firebase -->
+    <div id="firebase-diag-modal" class="hidden fixed inset-0 z-[55] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-strong max-w-md w-full rounded-3xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-black text-white flex items-center gap-2">🔥 Diagnóstico Firebase</h2>
+                <button id="btn-close-diag" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+            <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3 text-xs space-y-1.5">
+                <div class="flex justify-between"><span class="text-slate-400">Projeto:</span><span class="font-bold text-amber-300">futebol-265a0</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Status Atual:</span><span id="diag-status-text" class="font-bold text-emerald-300">Verificando...</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Última Gravação:</span><span id="diag-last-write" class="font-bold text-slate-200">—</span></div>
+            </div>
+            <div id="diag-log" class="bg-slate-950 border border-white/10 rounded-xl p-2.5 text-[10px] font-mono text-emerald-300 max-h-28 scroll-area whitespace-pre-wrap">Aguardando teste...</div>
+            <button id="btn-run-diag" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer">
+                Testar Leitura e Escrita Agora
+            </button>
+            <div class="bg-amber-500/10 border border-amber-400/25 rounded-xl p-2.5 text-[10px] text-amber-100 leading-relaxed">
+                <strong>Dica se der <code>permission-denied</code>:</strong> No Console do Firebase, vá em <b>Firestore Database → Regras</b> (não Realtime Database) e publique:
+                <code class="block mt-1 p-1.5 bg-slate-950/80 rounded text-amber-300">allow read, write: if true;</code>
+            </div>
+        </div>
+    </div>
+
     <!-- ======================== MENU PRINCIPAL (ESTILO ESPORTS) ======================== -->
     <div id="menu-screen" class="fixed inset-0 z-40 flex flex-col justify-between p-3 sm:p-4 safe-x safe-top safe-bottom bg-gradient-to-b from-slate-950/60 via-transparent to-slate-950/80 pointer-events-none">
         <!-- Barra Superior do Menu -->
@@ -120,9 +143,11 @@
                 <div class="leading-tight">
                     <h1 class="text-sm sm:text-base font-black tracking-tight text-white">FUTEBOL <span class="text-emerald-400">3D</span> 4v4</h1>
                     <div class="flex items-center gap-2 text-[10px] font-semibold">
-                        <span id="firebase-status" class="inline-flex items-center gap-1 text-emerald-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Local/Sync
-                        </span>
+                        <button id="firebase-status-btn" title="Abrir Diagnóstico Firebase" class="inline-flex items-center gap-1 text-emerald-300 hover:underline cursor-pointer">
+                            <span id="firebase-status" class="inline-flex items-center gap-1 text-emerald-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Local/Sync
+                            </span>
+                        </button>
                         <span id="autosave-status" class="text-slate-300">• Salvo</span>
                     </div>
                 </div>
@@ -170,7 +195,7 @@
                         </span>
                         <h2 class="mt-2 text-2xl sm:text-3xl font-black text-white">Pronto para entrar em campo?</h2>
                         <p class="mt-1 text-xs text-slate-300">
-                            Comande seu time completo 4v4 com <strong>carrinho animado</strong>, passes, defesas de goleiro e habilidades únicas por posição.
+                            Comande seu time completo 4v4 com <strong>condução colada da bola</strong>, carrinho animado e habilidades únicas.
                         </p>
 
                         <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
@@ -249,24 +274,21 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="text-lg font-black text-white">Loja do Clube</h2>
-                            <p class="text-[11px] text-slate-300">Suas compras e itens equipados são salvos automaticamente.</p>
+                            <p class="text-[11px] text-slate-300">Suas compras e itens equipados são salvos automaticamente sem perder contas antigas.</p>
                         </div>
                         <span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 font-black text-xs">
                             🪙 <span id="shop-coins">250</span>
                         </span>
                     </div>
 
-                    <!-- Seção Uniformes -->
                     <div>
                         <h3 class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">Uniformes do Time</h3>
-                        <div id="shop-jerseys" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+                        <div id="shop-jerseys" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
                     </div>
-                    <!-- Seção Bolas -->
                     <div>
                         <h3 class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">Skins de Bola</h3>
                         <div id="shop-balls" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
                     </div>
-                    <!-- Seção Rastros -->
                     <div>
                         <h3 class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">Efeitos de Chute</h3>
                         <div id="shop-trails" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -298,21 +320,42 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="text-lg font-black text-amber-300">👑 Painel ADM</h2>
-                            <p class="text-[11px] text-slate-300">Crie códigos públicos, privados ou presentes automáticos de entrada.</p>
+                            <p class="text-[11px] text-slate-300">Crie códigos, presentes de entrada e distribua <strong>Itens Super OPs</strong> exclusivos.</p>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-[10px] font-black text-amber-300 uppercase">Acesso Liberado</span>
+                    </div>
+
+                    <!-- Distribuição Rápida de Itens Super OPs -->
+                    <div class="bg-gradient-to-r from-amber-950/60 to-purple-950/60 border border-amber-400/35 rounded-2xl p-3 space-y-2">
+                        <h3 class="text-[11px] font-black uppercase tracking-wider text-amber-300">⚡ Liberar / Distribuir Itens Super OPs</h3>
+                        <p class="text-[10px] text-slate-300">Itens Super OPs ficam ocultos para jogadores comuns até você distribuí-los por aqui ou via código.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button data-op-grant="ball_divine" class="py-2 px-2.5 rounded-xl bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200 hover:bg-amber-400/35 cursor-pointer">
+                                ✨ Bola Divina Dourada
+                            </button>
+                            <button data-op-grant="jersey_titan" class="py-2 px-2.5 rounded-xl bg-purple-500/20 border border-purple-300/40 text-[10px] font-black text-purple-200 hover:bg-purple-500/35 cursor-pointer">
+                                🛡️ Uniforme Lendário Titã
+                            </button>
+                            <button data-op-grant="trail_supernova" class="py-2 px-2.5 rounded-xl bg-rose-500/20 border border-rose-300/40 text-[10px] font-black text-rose-200 hover:bg-rose-500/35 cursor-pointer">
+                                ☄️ Rastro Supernova
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 border border-amber-400/25 rounded-2xl p-3.5 text-xs">
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nome do Código</label>
-                            <input id="adm-code-name" type="text" placeholder="EX: OURO2026" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/15 font-bold uppercase text-white outline-none">
+                            <input id="adm-code-name" type="text" placeholder="EX: SUPERTITA" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/15 font-bold uppercase text-white outline-none">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Recompensa</label>
                             <select id="adm-reward-type" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/15 font-bold text-white outline-none">
                                 <option value="coins">Moedas</option>
-                                <option value="vip">VIP (Todos os Itens)</option>
+                                <option value="vip">VIP (Itens da Loja + 500 Moedas)</option>
+                                <option value="op_pack">Pacote Super OP (Todos os 3)</option>
+                                <option value="ball_divine">Super OP: Bola Divina Dourada</option>
+                                <option value="jersey_titan">Super OP: Uniforme Lendário Titã</option>
+                                <option value="trail_supernova">Super OP: Rastro Supernova</option>
                                 <option value="ball_gold">Bola Dourada</option>
                                 <option value="jersey_gold">Uniforme Ouro</option>
                                 <option value="trail_rainbow">Rastro Arco-íris</option>
@@ -489,38 +532,53 @@
 
         let db = null;
         let firebaseOnline = false;
+        let lastDiagError = '';
         try {
             const app = initializeApp(firebaseConfig);
             db = getFirestore(app);
             firebaseOnline = true;
         } catch (err) {
+            lastDiagError = err?.message || String(err);
             console.warn("Firebase offline/fallback:", err);
         }
 
-        // ======================== CATÁLOGO DA LOJA ========================
+        // ======================== CATÁLOGO DA LOJA (AMPLIADO + SUPER OPs) ========================
         const SHOP_JERSEYS = [
             { id: 'classic_blue', name: 'Clássico Azul', price: 0, primary: 0x2563eb, secondary: 0x1e3a8a, swatch: '#2563eb' },
             { id: 'brasil', name: 'Brasil', price: 150, primary: 0xfacc15, secondary: 0x16a34a, swatch: '#facc15' },
             { id: 'fire_red', name: 'Fogo', price: 200, primary: 0xef4444, secondary: 0x7f1d1d, swatch: '#ef4444' },
-            { id: 'neon_cyber', name: 'Neon Cyber', price: 320, primary: 0x06b6d4, secondary: 0x8b5cf6, swatch: '#06b6d4' },
-            { id: 'gold', name: 'Ouro', price: 500, primary: 0xf59e0b, secondary: 0x451a03, swatch: '#f59e0b' }
+            { id: 'shadow_black', name: 'Sombra Black', price: 240, primary: 0x0f172a, secondary: 0x475569, swatch: 'linear-gradient(135deg,#0f172a,#475569)' },
+            { id: 'emerald_pro', name: 'Esmeralda Pro', price: 260, primary: 0x10b981, secondary: 0x064e3b, swatch: '#10b981' },
+            { id: 'neon_cyber', name: 'Neon Cyber', price: 320, primary: 0x06b6d4, secondary: 0x8b5cf6, swatch: 'linear-gradient(135deg,#06b6d4,#8b5cf6)' },
+            { id: 'royal_purple', name: 'Roxo Real', price: 360, primary: 0x9333ea, secondary: 0xfbbf24, swatch: 'linear-gradient(135deg,#9333ea,#fbbf24)' },
+            { id: 'gold', name: 'Ouro', price: 500, primary: 0xf59e0b, secondary: 0x451a03, swatch: '#f59e0b' },
+            // Exclusivo Super OP (oculto até ADM distribuir/liberar)
+            { id: 'titan_op', name: 'Lendário Titã [OP]', price: 0, opOnly: true, primary: 0x7c3aed, secondary: 0xfde047, swatch: 'linear-gradient(135deg,#7c3aed,#f59e0b,#fde047)' }
         ];
 
         const SHOP_BALLS = [
             { id: 'classic', name: 'Clássica', price: 0, bg: '#f8fafc', fg: '#0f172a', swatch: '#f8fafc' },
+            { id: 'ice', name: 'Gelo Glacial', price: 160, bg: '#bae6fd', fg: '#0284c7', swatch: '#bae6fd' },
             { id: 'gold', name: 'Dourada', price: 220, bg: '#fbbf24', fg: '#78350f', swatch: '#fbbf24' },
             { id: 'fire', name: 'Fogo', price: 280, bg: '#ef4444', fg: '#fde047', swatch: '#ef4444' },
-            { id: 'galaxy', name: 'Galáxia', price: 350, bg: '#312e81', fg: '#38bdf8', swatch: '#312e81' }
+            { id: 'toxic', name: 'Tóxica Neon', price: 310, bg: '#84cc16', fg: '#14532d', swatch: '#84cc16' },
+            { id: 'galaxy', name: 'Galáxia', price: 350, bg: '#312e81', fg: '#38bdf8', swatch: '#312e81' },
+            // Exclusivo Super OP
+            { id: 'divine_gold', name: 'Bola Divina [OP]', price: 0, opOnly: true, bg: '#fef08a', fg: '#ca8a04', swatch: 'linear-gradient(135deg,#fef08a,#f59e0b,#ffffff)' }
         ];
 
         const SHOP_TRAILS = [
             { id: 'none', name: 'Nenhum', price: 0, color: null, swatch: '#334155' },
+            { id: 'emerald', name: 'Esmeralda', price: 150, color: 0x10b981, swatch: '#10b981' },
             { id: 'lightning', name: 'Raio', price: 180, color: 0x38bdf8, swatch: '#38bdf8' },
             { id: 'fire', name: 'Fogo', price: 220, color: 0xf97316, swatch: '#f97316' },
-            { id: 'rainbow', name: 'Arco-íris', price: 380, color: 'rainbow', swatch: 'linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#3b82f6,#a855f7)' }
+            { id: 'plasma', name: 'Plasma Roxo', price: 290, color: 0xa855f7, swatch: '#a855f7' },
+            { id: 'rainbow', name: 'Arco-íris', price: 380, color: 'rainbow', swatch: 'linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#3b82f6,#a855f7)' },
+            // Exclusivo Super OP
+            { id: 'supernova_op', name: 'Supernova [OP]', price: 0, opOnly: true, color: 'supernova', swatch: 'linear-gradient(90deg,#ffffff,#fde047,#f97316,#ec4899,#8b5cf6)' }
         ];
 
-        // ======================== SALVAMENTO AUTOMÁTICO ========================
+        // ======================== SALVAMENTO AUTOMÁTICO (PRESERVA CONTAS ANTIGAS) ========================
         const SAVE_KEY = 'futebol3d_save_v2';
         const CODES_KEY = 'futebol3d_codes_v2';
 
@@ -534,7 +592,7 @@
         }
         const playerId = getOrCreatePlayerId();
 
-        let saveData = {
+        const DEFAULT_SAVE = {
             coins: 250,
             wins: 0,
             goals: 0,
@@ -548,9 +606,11 @@
             redeemedCodes: []
         };
 
+        let saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+
         let allCodes = [
             {
-                code: 'ADMGHI' + 'F',
+                code: 'ADMGHIF',
                 rewardType: 'admin',
                 coins: 0,
                 visibility: 'private',
@@ -560,14 +620,42 @@
             }
         ];
 
+        // Mesclagem segura: NUNCA apaga moedas, itens, códigos resgatados ou status ADM existentes
+        function mergeSaveSafely(incoming) {
+            if (!incoming || typeof incoming !== 'object') return;
+            const uniq = (arr) => Array.from(new Set(Array.isArray(arr) ? arr : []));
+            saveData = {
+                ...DEFAULT_SAVE,
+                ...saveData,
+                ...incoming,
+                coins: Math.max(saveData.coins || 0, typeof incoming.coins === 'number' ? incoming.coins : 0),
+                wins: Math.max(saveData.wins || 0, typeof incoming.wins === 'number' ? incoming.wins : 0),
+                goals: Math.max(saveData.goals || 0, typeof incoming.goals === 'number' ? incoming.goals : 0),
+                isAdmin: Boolean(saveData.isAdmin || incoming.isAdmin),
+                ownedJerseys: uniq([...(saveData.ownedJerseys || []), ...(incoming.ownedJerseys || []), 'classic_blue']),
+                ownedBalls: uniq([...(saveData.ownedBalls || []), ...(incoming.ownedBalls || []), 'classic']),
+                ownedTrails: uniq([...(saveData.ownedTrails || []), ...(incoming.ownedTrails || []), 'none']),
+                redeemedCodes: uniq([...(saveData.redeemedCodes || []), ...(incoming.redeemedCodes || [])]),
+                equippedJersey: incoming.equippedJersey || saveData.equippedJersey || 'classic_blue',
+                equippedBall: incoming.equippedBall || saveData.equippedBall || 'classic',
+                equippedTrail: incoming.equippedTrail || saveData.equippedTrail || 'none'
+            };
+        }
+
         function loadLocalState() {
             try {
-                const raw = localStorage.getItem(SAVE_KEY);
-                if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
-                const rawCodes = localStorage.getItem(CODES_KEY);
+                // Lê tanto a chave atual quanto eventuais backups antigos
+                const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('futebol3d_save_v1');
+                if (raw) mergeSaveSafely(JSON.parse(raw));
+                const rawCodes = localStorage.getItem(CODES_KEY) || localStorage.getItem('futebol3d_codes_v1');
                 if (rawCodes) {
                     const parsed = JSON.parse(rawCodes);
-                    if (Array.isArray(parsed) && parsed.length) allCodes = parsed;
+                    if (Array.isArray(parsed) && parsed.length) {
+                        const map = new Map();
+                        allCodes.forEach(c => map.set(c.code.toUpperCase(), c));
+                        parsed.forEach(c => { if (c && c.code) map.set(c.code.toUpperCase(), c); });
+                        allCodes = Array.from(map.values());
+                    }
                 }
             } catch (_) {}
         }
@@ -584,7 +672,11 @@
                 setDoc(doc(db, 'players', playerId), {
                     ...saveData,
                     updatedAt: Date.now()
-                }, { merge: true }).catch(() => {
+                }, { merge: true }).then(() => {
+                    const lw = document.getElementById('diag-last-write');
+                    if (lw) lw.textContent = new Date().toLocaleTimeString('pt-BR');
+                }).catch((err) => {
+                    lastDiagError = err?.code || err?.message || String(err);
                     setFirebaseBadge(false);
                 });
             }
@@ -599,11 +691,59 @@
                 ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online`
                 : `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`;
             b.className = online ? 'inline-flex items-center gap-1 text-emerald-300' : 'inline-flex items-center gap-1 text-amber-300';
+            const st = document.getElementById('diag-status-text');
+            if (st) {
+                st.textContent = online ? 'Conectado (Firestore)' : `Offline / ${lastDiagError || 'Local'}`;
+                st.className = online ? 'font-bold text-emerald-300' : 'font-bold text-amber-300';
+            }
         }
 
-        async function syncCodesFromFirebase() {
+        async function runFirebaseDiagnostic() {
+            const log = document.getElementById('diag-log');
+            const st = document.getElementById('diag-status-text');
+            if (!db) {
+                log.textContent = `ERRO: Firestore não inicializado.\nDetalhe: ${lastDiagError}`;
+                st.textContent = 'Falha de inicialização';
+                st.className = 'font-bold text-rose-400';
+                return;
+            }
+            log.textContent = '1) Testando escrita em _diagnostico/teste...\n';
+            try {
+                await setDoc(doc(db, '_diagnostico', 'teste'), {
+                    playerId,
+                    timestamp: Date.now(),
+                    ok: true
+                }, { merge: true });
+                log.textContent += '✓ Escrita OK!\n2) Testando leitura em _diagnostico/teste...\n';
+                const snap = await getDoc(doc(db, '_diagnostico', 'teste'));
+                if (snap.exists()) {
+                    log.textContent += '✓ Leitura OK! Dados: ' + JSON.stringify(snap.data()) + '\n';
+                }
+                setFirebaseBadge(true);
+                document.getElementById('diag-last-write').textContent = new Date().toLocaleTimeString('pt-BR');
+                log.textContent += '✓ Tudo funcionando perfeitamente!';
+            } catch (err) {
+                lastDiagError = err?.code || err?.message || String(err);
+                setFirebaseBadge(false);
+                log.textContent += `✗ ERRO: ${lastDiagError}\nMensagem: ${err?.message || ''}`;
+            }
+        }
+
+        async function syncFromFirebase() {
             if (!db) return;
             try {
+                // Carrega e mescla perfil salvo na nuvem sem sobrescrever progresso local
+                const pSnap = await getDoc(doc(db, 'players', playerId));
+                if (pSnap.exists()) {
+                    mergeSaveSafely(pSnap.data());
+                    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+                    applyBallSkin();
+                    applyTeamSkins();
+                    updateMenuStats();
+                    renderShopUI();
+                }
+
+                // Sincroniza códigos globais
                 const snap = await getDocs(collection(db, 'codes'));
                 const remote = [];
                 snap.forEach(d => remote.push({ code: d.id, ...d.data() }));
@@ -615,7 +755,8 @@
                     localStorage.setItem(CODES_KEY, JSON.stringify(allCodes));
                 }
                 setFirebaseBadge(true);
-            } catch (_) {
+            } catch (err) {
+                lastDiagError = err?.code || err?.message || String(err);
                 setFirebaseBadge(false);
             }
             checkEntryGifts();
@@ -688,11 +829,34 @@
                 saveData.coins += (c.coins || 100);
                 showToast(`+${c.coins || 100} moedas resgatadas!`, 'gold');
             } else if (c.rewardType === 'vip') {
-                SHOP_JERSEYS.forEach(j => { if (!saveData.ownedJerseys.includes(j.id)) saveData.ownedJerseys.push(j.id); });
-                SHOP_BALLS.forEach(b => { if (!saveData.ownedBalls.includes(b.id)) saveData.ownedBalls.push(b.id); });
-                SHOP_TRAILS.forEach(t => { if (!saveData.ownedTrails.includes(t.id)) saveData.ownedTrails.push(t.id); });
+                SHOP_JERSEYS.filter(j => !j.opOnly).forEach(j => { if (!saveData.ownedJerseys.includes(j.id)) saveData.ownedJerseys.push(j.id); });
+                SHOP_BALLS.filter(b => !b.opOnly).forEach(b => { if (!saveData.ownedBalls.includes(b.id)) saveData.ownedBalls.push(b.id); });
+                SHOP_TRAILS.filter(t => !t.opOnly).forEach(t => { if (!saveData.ownedTrails.includes(t.id)) saveData.ownedTrails.push(t.id); });
                 saveData.coins += 500;
                 showToast('🎉 Pacote VIP desbloqueado (+500 moedas)!', 'gold');
+            } else if (c.rewardType === 'op_pack') {
+                if (!saveData.ownedBalls.includes('divine_gold')) saveData.ownedBalls.push('divine_gold');
+                if (!saveData.ownedJerseys.includes('titan_op')) saveData.ownedJerseys.push('titan_op');
+                if (!saveData.ownedTrails.includes('supernova_op')) saveData.ownedTrails.push('supernova_op');
+                saveData.equippedBall = 'divine_gold';
+                saveData.equippedJersey = 'titan_op';
+                saveData.equippedTrail = 'supernova_op';
+                applyBallSkin(); applyTeamSkins();
+                showToast('⚡ Pacote SUPER OP desbloqueado e equipado!', 'gold');
+            } else if (c.rewardType === 'ball_divine') {
+                if (!saveData.ownedBalls.includes('divine_gold')) saveData.ownedBalls.push('divine_gold');
+                saveData.equippedBall = 'divine_gold';
+                applyBallSkin();
+                showToast('✨ Bola Divina Dourada [OP] desbloqueada!', 'gold');
+            } else if (c.rewardType === 'jersey_titan') {
+                if (!saveData.ownedJerseys.includes('titan_op')) saveData.ownedJerseys.push('titan_op');
+                saveData.equippedJersey = 'titan_op';
+                applyTeamSkins();
+                showToast('🛡️ Uniforme Lendário Titã [OP] desbloqueado!', 'gold');
+            } else if (c.rewardType === 'trail_supernova') {
+                if (!saveData.ownedTrails.includes('supernova_op')) saveData.ownedTrails.push('supernova_op');
+                saveData.equippedTrail = 'supernova_op';
+                showToast('☄️ Rastro Supernova [OP] desbloqueado!', 'gold');
             } else if (c.rewardType === 'ball_gold') {
                 if (!saveData.ownedBalls.includes('gold')) saveData.ownedBalls.push('gold');
                 saveData.equippedBall = 'gold';
@@ -720,7 +884,7 @@
                 return;
             }
 
-            // Código ADM fixo
+            // Código ADM fixo (uso único por conta)
             if (normalized === 'ADMGHIF') {
                 saveData.redeemedCodes.push(normalized);
                 saveData.isAdmin = true;
@@ -797,7 +961,8 @@
             if (db && firebaseOnline) {
                 try {
                     await setDoc(doc(db, 'codes', raw), newCode);
-                } catch (_) {
+                } catch (err) {
+                    lastDiagError = err?.code || err?.message || String(err);
                     setFirebaseBadge(false);
                 }
             }
@@ -814,46 +979,48 @@
         }
 
         function renderShopUI() {
+            const filterVisible = (item, ownedArr) => !item.opOnly || ownedArr.includes(item.id) || saveData.isAdmin;
+
             const jWrap = document.getElementById('shop-jerseys');
-            jWrap.innerHTML = SHOP_JERSEYS.map(item => {
+            jWrap.innerHTML = SHOP_JERSEYS.filter(i => filterVisible(i, saveData.ownedJerseys)).map(item => {
                 const owned = saveData.ownedJerseys.includes(item.id);
                 const eq = saveData.equippedJersey === item.id;
                 return `
-                    <button data-shop="jersey" data-id="${item.id}" class="p-2.5 rounded-xl border text-left transition active:scale-95 cursor-pointer ${eq ? 'bg-emerald-500/20 border-emerald-400' : 'bg-slate-900/70 border-white/10 hover:border-white/30'}">
+                    <button data-shop="jersey" data-id="${item.id}" class="p-2.5 rounded-xl border text-left transition active:scale-95 cursor-pointer ${eq ? 'bg-emerald-500/20 border-emerald-400' : item.opOnly ? 'bg-purple-950/50 border-amber-400/40' : 'bg-slate-900/70 border-white/10 hover:border-white/30'}">
                         <div class="w-full h-5 rounded-lg mb-1.5" style="background:${item.swatch}"></div>
                         <div class="text-[11px] font-bold text-white truncate">${item.name}</div>
                         <div class="text-[10px] font-black mt-0.5 ${eq ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">
-                            ${eq ? 'Equipado' : owned ? 'Equipar' : '🪙 ' + item.price}
+                            ${eq ? 'Equipado' : owned ? 'Equipar' : item.opOnly ? 'Exclusivo ADM' : '🪙 ' + item.price}
                         </div>
                     </button>
                 `;
             }).join('');
 
             const bWrap = document.getElementById('shop-balls');
-            bWrap.innerHTML = SHOP_BALLS.map(item => {
+            bWrap.innerHTML = SHOP_BALLS.filter(i => filterVisible(i, saveData.ownedBalls)).map(item => {
                 const owned = saveData.ownedBalls.includes(item.id);
                 const eq = saveData.equippedBall === item.id;
                 return `
-                    <button data-shop="ball" data-id="${item.id}" class="p-2.5 rounded-xl border text-left transition active:scale-95 cursor-pointer ${eq ? 'bg-emerald-500/20 border-emerald-400' : 'bg-slate-900/70 border-white/10 hover:border-white/30'}">
+                    <button data-shop="ball" data-id="${item.id}" class="p-2.5 rounded-xl border text-left transition active:scale-95 cursor-pointer ${eq ? 'bg-emerald-500/20 border-emerald-400' : item.opOnly ? 'bg-amber-950/50 border-amber-400/40' : 'bg-slate-900/70 border-white/10 hover:border-white/30'}">
                         <div class="w-full h-5 rounded-lg mb-1.5 border border-white/15" style="background:${item.swatch}"></div>
                         <div class="text-[11px] font-bold text-white truncate">${item.name}</div>
                         <div class="text-[10px] font-black mt-0.5 ${eq ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">
-                            ${eq ? 'Equipado' : owned ? 'Equipar' : '🪙 ' + item.price}
+                            ${eq ? 'Equipado' : owned ? 'Equipar' : item.opOnly ? 'Exclusivo ADM' : '🪙 ' + item.price}
                         </div>
                     </button>
                 `;
             }).join('');
 
             const tWrap = document.getElementById('shop-trails');
-            tWrap.innerHTML = SHOP_TRAILS.map(item => {
+            tWrap.innerHTML = SHOP_TRAILS.filter(i => filterVisible(i, saveData.ownedTrails)).map(item => {
                 const owned = saveData.ownedTrails.includes(item.id);
                 const eq = saveData.equippedTrail === item.id;
                 return `
-                    <button data-shop="trail" data-id="${item.id}" class="p-2.5 rounded-xl border text-left transition active:scale-95 cursor-pointer ${eq ? 'bg-emerald-500/20 border-emerald-400' : 'bg-slate-900/70 border-white/10 hover:border-white/30'}">
+                    <button data-shop="trail" data-id="${item.id}" class="p-2.5 rounded-xl border text-left transition active:scale-95 cursor-pointer ${eq ? 'bg-emerald-500/20 border-emerald-400' : item.opOnly ? 'bg-rose-950/50 border-amber-400/40' : 'bg-slate-900/70 border-white/10 hover:border-white/30'}">
                         <div class="w-full h-5 rounded-lg mb-1.5" style="background:${item.swatch}"></div>
                         <div class="text-[11px] font-bold text-white truncate">${item.name}</div>
                         <div class="text-[10px] font-black mt-0.5 ${eq ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">
-                            ${eq ? 'Equipado' : owned ? 'Equipar' : '🪙 ' + item.price}
+                            ${eq ? 'Equipado' : owned ? 'Equipar' : item.opOnly ? 'Exclusivo ADM' : '🪙 ' + item.price}
                         </div>
                     </button>
                 `;
@@ -880,16 +1047,20 @@
                 renderShopUI();
                 return;
             }
-            if (saveData.coins < item.price) {
+            if (item.opOnly && !saveData.isAdmin) {
+                showToast('Item Super OP! Só pode ser liberado pelo Painel ADM.', 'error');
+                return;
+            }
+            if (!item.opOnly && saveData.coins < item.price) {
                 showToast('Moedas insuficientes!', 'error');
                 return;
             }
-            saveData.coins -= item.price;
+            if (!item.opOnly) saveData.coins -= item.price;
             saveData[ownedKey].push(id);
             saveData[eqKey] = id;
             if (onApply) onApply();
             sfxCoin();
-            saveState(`Você comprou ${item.name}!`);
+            saveState(`Você desbloqueou ${item.name}!`);
             renderShopUI();
         }
 
@@ -951,7 +1122,7 @@
 
         // ======================== MULTIPLAYER (FIRESTORE) ========================
         let mpRoomCode = null;
-        let mpRole = null; // 'host' | 'guest'
+        let mpRole = null;
         let mpUnsub = null;
         let mpSyncTimer = 0;
 
@@ -1026,7 +1197,7 @@
             document.getElementById('mp-status-badge').textContent = 'Desconectado';
         }
 
-        // ======================== THREE.JS (CAMPO, JOGADORES ARTICULADOS, CARRINHO) ========================
+        // ======================== THREE.JS (CAMPO, JOGADORES ARTICULADOS, CARRINHO, CONDUÇÃO) ========================
         const FIELD_LENGTH = 62;
         const FIELD_WIDTH = 38;
         const HALF_L = FIELD_LENGTH / 2;
@@ -1060,6 +1231,8 @@
         const ballPos = new THREE.Vector3(0, BALL_RADIUS, 0);
         const ballVel = new THREE.Vector3();
         const ballQuat = new THREE.Quaternion();
+        let ballOwner = null;      // Jogador que está conduzindo a bola colada
+        let ownerLockTimer = 0;    // Pequeno tempo após chute/passe para não grudar imediatamente de volta
         let ballCurve = 0, powerTrailTimer = 0;
 
         const blueTeam = [];
@@ -1140,6 +1313,8 @@
             if (!ballMesh) return;
             const skin = SHOP_BALLS.find(b => b.id === saveData.equippedBall) || SHOP_BALLS[0];
             ballMesh.material.map = createBallTexture(skin.bg, skin.fg);
+            ballMesh.material.emissive = new THREE.Color(skin.id === 'divine_gold' ? 0xf59e0b : 0x000000);
+            ballMesh.material.emissiveIntensity = skin.id === 'divine_gold' ? 0.35 : 0;
             ballMesh.material.needsUpdate = true;
         }
 
@@ -1165,15 +1340,13 @@
             const bootMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 });
 
             const root = new THREE.Group();
-            const rig = new THREE.Group(); // Grupo articulado para inclinar no carrinho
+            const rig = new THREE.Group();
             root.add(rig);
 
-            // Tronco (camisa)
             const torso = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.05, 1.02), torsoMat);
             torso.position.y = 1.65; torso.castShadow = true;
             rig.add(torso);
 
-            // Cabeça + Cabelo
             const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 14), skinMat);
             head.position.y = 2.52; head.castShadow = true;
             rig.add(head);
@@ -1184,7 +1357,6 @@
             hair.position.y = 2.56;
             rig.add(hair);
 
-            // Braços articulados (+ luvas para GOL)
             const armGeo = new THREE.BoxGeometry(0.28, 0.78, 0.28);
             const handMat = role === 'GOL' ? new THREE.MeshStandardMaterial({ color: 0x22c55e }) : skinMat;
             const leftArm = new THREE.Group(); leftArm.position.set(0, 2.02, -0.66);
@@ -1197,12 +1369,10 @@
             const rh = new THREE.Mesh(new THREE.SphereGeometry(role === 'GOL' ? 0.2 : 0.14, 8, 8), handMat); rh.position.y = -0.78;
             rightArm.add(raM, rh); rig.add(rightArm);
 
-            // Shorts / Quadril
             const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.42, 0.96), shortsMat);
             shorts.position.y = 1.02; shorts.castShadow = true;
             rig.add(shorts);
 
-            // Pernas articuladas + chuteiras
             const legGeo = new THREE.BoxGeometry(0.32, 0.82, 0.32);
             const bootGeo = new THREE.BoxGeometry(0.56, 0.22, 0.34);
             const leftLeg = new THREE.Group(); leftLeg.position.set(0, 0.92, -0.26);
@@ -1215,7 +1385,6 @@
             const rb = new THREE.Mesh(bootGeo, bootMat); rb.position.set(0.12, -0.82, 0);
             rightLeg.add(rlM, rb); rig.add(rightLeg);
 
-            // Anel de seleção
             const selRing = new THREE.Mesh(
                 new THREE.RingGeometry(0.95, 1.32, 24),
                 new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9 })
@@ -1286,7 +1455,6 @@
             sun.shadow.camera.left = -d; sun.shadow.camera.right = d; sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
             scene.add(sun);
 
-            // Campo e arquibancada
             const outer = new THREE.Mesh(new THREE.PlaneGeometry(150, 100), new THREE.MeshStandardMaterial({ color: 0x143819, roughness: 0.95 }));
             outer.rotation.x = -Math.PI / 2; outer.position.y = -0.05; outer.receiveShadow = true; scene.add(outer);
             const field = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_LENGTH + 4.4, FIELD_WIDTH + 4.4), new THREE.MeshStandardMaterial({ map: createFieldTexture(), roughness: 0.85 }));
@@ -1299,7 +1467,6 @@
 
             buildGoal(-HALF_L, 1); buildGoal(HALF_L, -1);
 
-            // Bola
             ballMesh = new THREE.Mesh(
                 new THREE.SphereGeometry(BALL_RADIUS, 24, 24),
                 new THREE.MeshStandardMaterial({ map: createBallTexture(), roughness: 0.35 })
@@ -1307,7 +1474,6 @@
             ballMesh.castShadow = true; scene.add(ballMesh);
             applyBallSkin();
 
-            // Rastro
             for (let i = 0; i < 8; i++) {
                 const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_RADIUS * (0.9 - i * 0.08), 10, 10), new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0 }));
                 scene.add(m); trailMeshes.push(m); trailPositions.push(new THREE.Vector3());
@@ -1349,6 +1515,7 @@
 
         function resetPositions() {
             ballPos.set(0, BALL_RADIUS, 0); ballVel.set(0, 0, 0); ballCurve = 0; powerTrailTimer = 0;
+            ballOwner = null; ownerLockTimer = 0;
             trailPositions.forEach(p => p.copy(ballPos));
             [...blueTeam, ...redTeam].forEach(p => {
                 p.pos.copy(p.home); p.vel.set(0, 0, 0);
@@ -1380,24 +1547,31 @@
         function updateCooldownUI() {
             const cur = blueTeam[controlledIndex];
             const dBall = Math.hypot(ballPos.x - cur.pos.x, ballPos.z - cur.pos.z);
-            document.getElementById('pass-label').textContent = dBall < 3.4 ? 'Passe' : 'Trocar';
-            document.getElementById('special-label').textContent = dBall < 3.8 ? ROLE_INFO[cur.role].skill : 'Carrinho';
+            const hasBall = ballOwner === cur || dBall < 3.4;
+            document.getElementById('pass-label').textContent = hasBall ? 'Passe' : 'Trocar';
+            document.getElementById('special-label').textContent = (ballOwner === cur || dBall < 3.8) ? ROLE_INFO[cur.role].skill : 'Carrinho';
             const ov = document.getElementById('special-cd-overlay');
             if (cur.specialCd > 0) { ov.classList.remove('hidden'); ov.textContent = `${cur.specialCd.toFixed(1)}s`; }
             else ov.classList.add('hidden');
+        }
+
+        function releaseBall(kickLock = 0.28) {
+            ballOwner = null;
+            ownerLockTimer = kickLock;
         }
 
         function executeKick(charge) {
             if (gameState !== 'playing') return;
             const cur = blueTeam[controlledIndex];
             const d = Math.hypot(ballPos.x - cur.pos.x, ballPos.z - cur.pos.z);
-            if (d <= 3.1 && ballPos.y < 2.4) {
-                const power = 16 + charge * 22;
+            if ((ballOwner === cur || d <= 3.2) && ballPos.y < 2.4) {
+                releaseBall(0.32);
+                const power = 17 + charge * 23;
                 ballVel.x = Math.cos(cur.facing) * power + cur.vel.x * 0.25;
                 ballVel.z = Math.sin(cur.facing) * power + cur.vel.z * 0.25;
                 ballVel.y = 2.4 + charge * 6.0;
                 ballCurve = 0;
-                if (saveData.equippedTrail !== 'none') powerTrailTimer = 0.7;
+                if (saveData.equippedTrail !== 'none') powerTrailTimer = 0.85;
                 sfxKick(charge);
             }
         }
@@ -1406,7 +1580,7 @@
             if (gameState !== 'playing') return;
             const cur = blueTeam[controlledIndex];
             const distBall = Math.hypot(ballPos.x - cur.pos.x, ballPos.z - cur.pos.z);
-            if (distBall < 3.4 && ballPos.y < 2.2) {
+            if ((ballOwner === cur || distBall < 3.5) && ballPos.y < 2.2) {
                 let best = null, bestScore = Infinity;
                 blueTeam.forEach((m, i) => {
                     if (i === controlledIndex) return;
@@ -1414,9 +1588,10 @@
                     if (d < bestScore) { bestScore = d; best = i; }
                 });
                 if (best !== null) {
+                    releaseBall(0.3);
                     const t = blueTeam[best];
                     const dx = t.pos.x - ballPos.x, dz = t.pos.z - ballPos.z, len = Math.hypot(dx, dz) || 1;
-                    ballVel.x = (dx / len) * 23; ballVel.z = (dz / len) * 23; ballVel.y = 1.6; ballCurve = 0;
+                    ballVel.x = (dx / len) * 24; ballVel.z = (dz / len) * 24; ballVel.y = 1.6; ballCurve = 0;
                     sfxPass(); controlledIndex = best; updateSelectedUI();
                 }
             } else {
@@ -1439,8 +1614,7 @@
             const dBall = Math.hypot(ballPos.x - cur.pos.x, ballPos.z - cur.pos.z);
             const info = ROLE_INFO[cur.role];
 
-            // Sem bola (ou sendo ZAG): CARRINHO ANIMADO (Slide Tackle)
-            if (dBall >= 3.8 || cur.role === 'ZAG') {
+            if ((ballOwner !== cur && dBall >= 3.8) || cur.role === 'ZAG') {
                 cur.dashDir.set(Math.cos(cur.facing), 0, Math.sin(cur.facing)).normalize();
                 cur.slideTimer = 0.52;
                 cur.dashTimer = 0.36;
@@ -1448,8 +1622,9 @@
                 sfxSlide();
                 spawnGrassParticles(cur.pos, 10);
                 if (dBall < 4.6) {
-                    ballVel.x = cur.dashDir.x * 22;
-                    ballVel.z = cur.dashDir.z * 22;
+                    releaseBall(0.32);
+                    ballVel.x = cur.dashDir.x * 23;
+                    ballVel.z = cur.dashDir.z * 23;
                     ballVel.y = 1.9;
                     ballCurve = 0;
                 }
@@ -1462,6 +1637,7 @@
                 cur.dashTimer = 0.28; cur.slideTimer = 0.4; cur.specialCd = info.cd;
                 sfxSlide();
             } else if (cur.role === 'MEI') {
+                releaseBall(0.35);
                 const mate = blueTeam[3];
                 const tx = Math.min(HALF_L - 4, mate.pos.x + 5.5), tz = mate.pos.z;
                 const dx = tx - ballPos.x, dz = tz - ballPos.z, len = Math.hypot(dx, dz) || 1;
@@ -1469,17 +1645,17 @@
                 ballCurve = 0; sfxPass(); cur.specialCd = info.cd;
                 controlledIndex = 3; updateSelectedUI();
             } else if (cur.role === 'ATA') {
+                releaseBall(0.45);
                 const gx = HALF_L - ballPos.x, gz = (ballPos.z > 0 ? -2.2 : 2.2) - ballPos.z, len = Math.hypot(gx, gz) || 1;
                 ballVel.x = (gx / len) * 41; ballVel.z = (gz / len) * 41; ballVel.y = 4.6;
                 ballCurve = ballPos.z > 0 ? -12 : 12;
-                powerTrailTimer = 1.15; cur.specialCd = info.cd; sfxPowerShot();
+                powerTrailTimer = 1.25; cur.specialCd = info.cd; sfxPowerShot();
             }
         }
 
         function animatePlayerRig(p, dt) {
             if (p.slideTimer > 0) {
                 p.slideTimer -= dt;
-                // Inclina o tronco para trás quase paralelo ao gramado e estende a perna
                 p.rig.rotation.z = THREE.MathUtils.lerp(p.rig.rotation.z, 1.15, dt * 16);
                 p.rig.position.y = THREE.MathUtils.lerp(p.rig.position.y, -0.55, dt * 16);
                 p.leftLeg.rotation.z = 0.9;
@@ -1520,7 +1696,7 @@
                 }
                 const mag = Math.hypot(ix, iz);
                 const sprint = isSprinting || keys['ShiftLeft'] || keys['ShiftRight'];
-                const maxSpd = (p.role === 'ATA' ? 11.4 : 10.6) * (sprint ? 1.32 : 1.0);
+                const maxSpd = (p.role === 'ATA' ? 11.6 : 10.8) * (sprint ? 1.32 : 1.0);
                 if (mag > 0.08) {
                     const nx = ix / mag, nz = iz / mag, cl = Math.min(1, mag);
                     p.vel.x = THREE.MathUtils.lerp(p.vel.x, nx * maxSpd * cl, dt * 10);
@@ -1547,17 +1723,26 @@
             const goalX = isBlue ? -HALF_L + 2.4 : HALF_L - 2.4;
             const enemyGoalX = isBlue ? HALF_L : -HALF_L;
 
-            let tx = p.home.x, tz = p.home.z, spd = 8.4;
+            let tx = p.home.x, tz = p.home.z;
+            // Time Vermelho com IA mais leve/amigável e melhor apoio ofensivo
+            let spd = isBlue ? 8.8 : 7.6;
             if (p.role === 'GOL') {
-                tx = goalX; tz = THREE.MathUtils.clamp(ballPos.z * 0.62, -GOAL_WIDTH * 0.42, GOAL_WIDTH * 0.42); spd = 9.2;
+                tx = goalX;
+                tz = THREE.MathUtils.clamp(ballPos.z * (isBlue ? 0.62 : 0.48), -GOAL_WIDTH * 0.42, GOAL_WIDTH * 0.42);
+                spd = isBlue ? 9.4 : 7.5;
             } else if (p.role === 'ZAG') {
-                tx = isBlue ? Math.min(-4, ballPos.x * 0.55 - 8) : Math.max(4, ballPos.x * 0.55 + 8); tz = ballPos.z * 0.65; spd = 8.6;
+                tx = isBlue ? Math.min(-4, ballPos.x * 0.55 - 8) : Math.max(6, ballPos.x * 0.52 + 9);
+                tz = ballPos.z * 0.62;
+                spd = isBlue ? 8.8 : 7.4;
             } else if (p.role === 'MEI') {
-                const close = Math.hypot(ballPos.x - p.pos.x, ballPos.z - p.pos.z) < 11;
-                tx = close ? ballPos.x - dir * 1.2 : ballPos.x * 0.45; tz = close ? ballPos.z : p.home.z * 0.8 + ballPos.z * 0.3; spd = 9.0;
+                const close = Math.hypot(ballPos.x - p.pos.x, ballPos.z - p.pos.z) < (isBlue ? 12 : 9.5);
+                tx = close ? ballPos.x - dir * 1.2 : ballPos.x * 0.45;
+                tz = close ? ballPos.z : p.home.z * 0.8 + ballPos.z * 0.3;
+                spd = isBlue ? 9.2 : 7.8;
             } else if (p.role === 'ATA') {
-                tx = !isBlue ? ballPos.x + 1.2 : Math.max(2, ballPos.x + 9);
-                tz = !isBlue ? ballPos.z : (ballPos.z > 0 ? -7 : 7); spd = 9.2;
+                tx = !isBlue ? ballPos.x + 1.4 : Math.max(2, ballPos.x + 9);
+                tz = !isBlue ? ballPos.z : (ballPos.z > 0 ? -7 : 7);
+                spd = isBlue ? 9.4 : 8.2;
             }
 
             const dx = tx - p.pos.x, dz = tz - p.pos.z, dist = Math.hypot(dx, dz);
@@ -1572,67 +1757,100 @@
             animatePlayerRig(p, dt);
 
             const dBall = Math.hypot(ballPos.x - p.pos.x, ballPos.z - p.pos.z);
-            if (!isBlue && dBall < 2.25 && p.kickCd <= 0 && ballPos.y < 2.1) {
-                const gx = enemyGoalX - ballPos.x, gz = (Math.random() - 0.5) * 4.5 - ballPos.z, gl = Math.hypot(gx, gz) || 1;
-                const kp = p.role === 'GOL' ? 24 : p.role === 'ATA' ? 26 : 19;
-                ballVel.x = (gx / gl) * kp; ballVel.z = (gz / gl) * kp; ballVel.y = 2.4 + Math.random() * 2.5;
-                ballCurve = 0; p.kickCd = 1.1; sfxKick(0.55);
+            if (!isBlue && (ballOwner === p || dBall < 2.25) && p.kickCd <= 0 && ballPos.y < 2.1) {
+                // IA vermelha finaliza de forma mais natural e menos opressora
+                releaseBall(0.35);
+                const gx = enemyGoalX - ballPos.x, gz = (Math.random() - 0.5) * 6.5 - ballPos.z, gl = Math.hypot(gx, gz) || 1;
+                const kp = p.role === 'GOL' ? 21 : p.role === 'ATA' ? 23 : 17;
+                ballVel.x = (gx / gl) * kp; ballVel.z = (gz / gl) * kp; ballVel.y = 2.0 + Math.random() * 2.2;
+                ballCurve = 0; p.kickCd = 1.35; sfxKick(0.5);
             } else if (isBlue && p.role === 'GOL' && dBall < 2.2 && p.kickCd <= 0 && ballPos.y < 2.3) {
+                releaseBall(0.35);
                 ballVel.x = 22; ballVel.z = (ballPos.z >= 0 ? 1 : -1) * 6; ballVel.y = 3.2; p.kickCd = 0.9; sfxKick(0.6);
             }
         }
 
+        // Condução colada / Roubo de bola
         function resolveBallCollision(p) {
+            if (ownerLockTimer > 0) return;
             const dx = ballPos.x - p.pos.x, dz = ballPos.z - p.pos.z, dist = Math.hypot(dx, dz);
-            const bonus = p.slideTimer > 0 ? 0.85 : 0;
+            const bonus = p.slideTimer > 0 ? 0.9 : 0;
             const minD = PLAYER_RADIUS + BALL_RADIUS + bonus;
-            if (dist < minD && dist > 0.001 && ballPos.y < 2.6) {
-                const nx = dx / dist, nz = dz / dist;
-                ballPos.x += nx * (minD - dist); ballPos.z += nz * (minD - dist);
-                const push = Math.max(4.5, Math.hypot(p.vel.x, p.vel.z) * 1.14);
-                if (ballVel.x * nx + ballVel.z * nz < push) {
-                    ballVel.x = nx * push + p.vel.x * 0.25; ballVel.z = nz * push + p.vel.z * 0.25;
+            if (dist < minD && ballPos.y < 2.5) {
+                if (p.slideTimer > 0) {
+                    // Carrinho dá um toque forte na bola e tira do oponente
+                    releaseBall(0.28);
+                    ballVel.x = p.dashDir.x * 20;
+                    ballVel.z = p.dashDir.z * 20;
+                    ballVel.y = 1.6;
+                    sfxKick(0.6);
+                    return;
+                }
+                if (ballOwner === null || (ballOwner !== p && ballOwner.team !== p.team)) {
+                    // Pega a posse e conduz a bola colada à frente
+                    ballOwner = p;
                 }
             }
         }
 
         function updateBallPhysics(dt) {
-            if (Math.abs(ballCurve) > 0.1) { ballVel.z += ballCurve * dt; ballCurve *= Math.pow(0.25, dt); }
-            ballVel.y -= 24 * dt;
-            ballPos.addScaledVector(ballVel, dt);
-            if (ballPos.y < BALL_RADIUS) {
-                ballPos.y = BALL_RADIUS;
-                if (ballVel.y < -2.4) { ballVel.y = -ballVel.y * 0.56; playTone(95, 55, 0.06, 'sine', 0.06); }
-                else ballVel.y = 0;
-                const fr = Math.pow(0.28, dt); ballVel.x *= fr; ballVel.z *= fr;
-            } else {
-                const drag = Math.pow(0.84, dt); ballVel.x *= drag; ballVel.z *= drag;
-            }
-            for (const post of goalPosts) {
-                const dx = ballPos.x - post.x, dz = ballPos.z - post.z, dist = Math.hypot(dx, dz), minD = BALL_RADIUS + POST_RADIUS;
-                if (dist < minD && ballPos.y < GOAL_HEIGHT + BALL_RADIUS) {
-                    const nx = dx / (dist || 1), nz = dz / (dist || 1);
-                    ballPos.x = post.x + nx * minD; ballPos.z = post.z + nz * minD;
-                    const dot = ballVel.x * nx + ballVel.z * nz;
-                    if (dot < 0) { ballVel.x -= 1.75 * dot * nx; ballVel.z -= 1.75 * dot * nz; sfxPost(); }
-                }
-            }
-            if (ballPos.z < -HALF_W + BALL_RADIUS) { ballPos.z = -HALF_W + BALL_RADIUS; ballVel.z = Math.abs(ballVel.z) * 0.72; }
-            else if (ballPos.z > HALF_W - BALL_RADIUS) { ballPos.z = HALF_W - BALL_RADIUS; ballVel.z = -Math.abs(ballVel.z) * 0.72; }
+            if (ownerLockTimer > 0) ownerLockTimer = Math.max(0, ownerLockTimer - dt);
 
-            const inZ = Math.abs(ballPos.z) < GOAL_WIDTH / 2 - BALL_RADIUS * 0.35;
-            const inY = ballPos.y < GOAL_HEIGHT - BALL_RADIUS * 0.35;
-            if (ballPos.x < -HALF_L + BALL_RADIUS) {
-                if (inZ && inY) {
-                    if (ballPos.x < -HALF_L - 0.8 && gameState === 'playing') triggerGoal('red');
-                    if (ballPos.x < -HALF_L - GOAL_DEPTH + BALL_RADIUS) { ballPos.x = -HALF_L - GOAL_DEPTH + BALL_RADIUS; ballVel.x = Math.abs(ballVel.x) * 0.25; }
-                } else { ballPos.x = -HALF_L + BALL_RADIUS; ballVel.x = Math.abs(ballVel.x) * 0.7; }
-            }
-            if (ballPos.x > HALF_L - BALL_RADIUS) {
-                if (inZ && inY) {
-                    if (ballPos.x > HALF_L + 0.8 && gameState === 'playing') triggerGoal('blue');
-                    if (ballPos.x > HALF_L + GOAL_DEPTH - BALL_RADIUS) { ballPos.x = HALF_L + GOAL_DEPTH - BALL_RADIUS; ballVel.x = -Math.abs(ballVel.x) * 0.25; }
-                } else { ballPos.x = HALF_L - BALL_RADIUS; ballVel.x = -Math.abs(ballVel.x) * 0.7; }
+            if (ballOwner) {
+                // Condução colada: a bola acompanha a frente do jogador com leve oscilação de drible
+                const spd = Math.hypot(ballOwner.vel.x, ballOwner.vel.z);
+                const dribbleOffset = 1.38 + Math.sin(performance.now() * 0.015) * (spd > 0.6 ? 0.14 : 0.02);
+                const tx = ballOwner.pos.x + Math.cos(ballOwner.facing) * dribbleOffset;
+                const tz = ballOwner.pos.z + Math.sin(ballOwner.facing) * dribbleOffset;
+                ballPos.x = THREE.MathUtils.lerp(ballPos.x, tx, Math.min(1, dt * 18));
+                ballPos.z = THREE.MathUtils.lerp(ballPos.z, tz, Math.min(1, dt * 18));
+                ballPos.y = BALL_RADIUS;
+                ballVel.x = ballOwner.vel.x;
+                ballVel.z = ballOwner.vel.z;
+                ballVel.y = 0;
+
+                // Se entrar no gol conduzindo, conta o gol
+                const inZ = Math.abs(ballPos.z) < GOAL_WIDTH / 2 - BALL_RADIUS * 0.35;
+                if (ballPos.x < -HALF_L - 0.5 && inZ && gameState === 'playing') triggerGoal('red');
+                if (ballPos.x > HALF_L + 0.5 && inZ && gameState === 'playing') triggerGoal('blue');
+            } else {
+                if (Math.abs(ballCurve) > 0.1) { ballVel.z += ballCurve * dt; ballCurve *= Math.pow(0.25, dt); }
+                ballVel.y -= 24 * dt;
+                ballPos.addScaledVector(ballVel, dt);
+                if (ballPos.y < BALL_RADIUS) {
+                    ballPos.y = BALL_RADIUS;
+                    if (ballVel.y < -2.4) { ballVel.y = -ballVel.y * 0.56; playTone(95, 55, 0.06, 'sine', 0.06); }
+                    else ballVel.y = 0;
+                    const fr = Math.pow(0.28, dt); ballVel.x *= fr; ballVel.z *= fr;
+                } else {
+                    const drag = Math.pow(0.84, dt); ballVel.x *= drag; ballVel.z *= drag;
+                }
+                for (const post of goalPosts) {
+                    const dx = ballPos.x - post.x, dz = ballPos.z - post.z, dist = Math.hypot(dx, dz), minD = BALL_RADIUS + POST_RADIUS;
+                    if (dist < minD && ballPos.y < GOAL_HEIGHT + BALL_RADIUS) {
+                        const nx = dx / (dist || 1), nz = dz / (dist || 1);
+                        ballPos.x = post.x + nx * minD; ballPos.z = post.z + nz * minD;
+                        const dot = ballVel.x * nx + ballVel.z * nz;
+                        if (dot < 0) { ballVel.x -= 1.75 * dot * nx; ballVel.z -= 1.75 * dot * nz; sfxPost(); }
+                    }
+                }
+                if (ballPos.z < -HALF_W + BALL_RADIUS) { ballPos.z = -HALF_W + BALL_RADIUS; ballVel.z = Math.abs(ballVel.z) * 0.72; }
+                else if (ballPos.z > HALF_W - BALL_RADIUS) { ballPos.z = HALF_W - BALL_RADIUS; ballVel.z = -Math.abs(ballVel.z) * 0.72; }
+
+                const inZ = Math.abs(ballPos.z) < GOAL_WIDTH / 2 - BALL_RADIUS * 0.35;
+                const inY = ballPos.y < GOAL_HEIGHT - BALL_RADIUS * 0.35;
+                if (ballPos.x < -HALF_L + BALL_RADIUS) {
+                    if (inZ && inY) {
+                        if (ballPos.x < -HALF_L - 0.8 && gameState === 'playing') triggerGoal('red');
+                        if (ballPos.x < -HALF_L - GOAL_DEPTH + BALL_RADIUS) { ballPos.x = -HALF_L - GOAL_DEPTH + BALL_RADIUS; ballVel.x = Math.abs(ballVel.x) * 0.25; }
+                    } else { ballPos.x = -HALF_L + BALL_RADIUS; ballVel.x = Math.abs(ballVel.x) * 0.7; }
+                }
+                if (ballPos.x > HALF_L - BALL_RADIUS) {
+                    if (inZ && inY) {
+                        if (ballPos.x > HALF_L + 0.8 && gameState === 'playing') triggerGoal('blue');
+                        if (ballPos.x > HALF_L + GOAL_DEPTH - BALL_RADIUS) { ballPos.x = HALF_L + GOAL_DEPTH - BALL_RADIUS; ballVel.x = -Math.abs(ballVel.x) * 0.25; }
+                    } else { ballPos.x = HALF_L - BALL_RADIUS; ballVel.x = -Math.abs(ballVel.x) * 0.7; }
+                }
             }
 
             const sp = Math.hypot(ballVel.x, ballVel.z);
@@ -1649,10 +1867,12 @@
                 for (let i = trailPositions.length - 1; i > 0; i--) trailPositions[i].copy(trailPositions[i - 1]);
                 trailPositions[0].copy(ballPos);
                 const rb = [0xef4444, 0xf59e0b, 0x10b981, 0x3b82f6, 0xa855f7];
+                const sn = [0xffffff, 0xfde047, 0xf97316, 0xec4899, 0x8b5cf6];
                 trailMeshes.forEach((m, i) => {
                     m.position.copy(trailPositions[i]);
-                    m.material.color.setHex(trailCfg.color === 'rainbow' ? rb[i % rb.length] : trailCfg.color);
-                    m.material.opacity = Math.max(0, (powerTrailTimer / 1.1) * (0.55 - i * 0.06));
+                    const c = trailCfg.color === 'rainbow' ? rb[i % rb.length] : trailCfg.color === 'supernova' ? sn[i % sn.length] : trailCfg.color;
+                    m.material.color.setHex(c);
+                    m.material.opacity = Math.max(0, (powerTrailTimer / 1.1) * (0.6 - i * 0.06));
                 });
             } else {
                 trailMeshes.forEach(m => { m.material.opacity = 0; });
@@ -1698,6 +1918,7 @@
 
         function triggerGoal(scorer) {
             if (gameState !== 'playing') return;
+            ballOwner = null;
             gameState = 'goal'; goalPauseTimer = 2.0;
             if (scorer === 'blue') {
                 scoreBlue++;
@@ -1782,7 +2003,6 @@
                     updateBallPhysics(dt);
                     updateCooldownUI();
 
-                    // Sincronização Multiplayer leve (host envia bola)
                     if (mpRoomCode && mpRole === 'host' && db && firebaseOnline) {
                         mpSyncTimer += dt;
                         if (mpSyncTimer > 0.18) {
@@ -1818,6 +2038,24 @@
             window.addEventListener('mousedown', unlockAudio, { once: true });
             window.addEventListener('resize', () => { checkOrientation(); renderer.setSize(window.innerWidth, window.innerHeight); });
             document.getElementById('btn-dismiss-rotate').addEventListener('click', () => { portraitDismissed = true; document.getElementById('rotate-overlay').classList.add('hidden'); });
+
+            // Diagnóstico Firebase
+            document.getElementById('firebase-status-btn').addEventListener('click', () => {
+                document.getElementById('firebase-diag-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-diag').addEventListener('click', () => {
+                document.getElementById('firebase-diag-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-run-diag').addEventListener('click', runFirebaseDiagnostic);
+
+            // Botões rápidos de itens Super OP no Painel ADM
+            document.querySelectorAll('[data-op-grant]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyReward({ rewardType: btn.dataset.opGrant });
+                    saveState();
+                    renderShopUI();
+                });
+            });
 
             // Abas do Menu
             document.querySelectorAll('.menu-tab').forEach(btn => {
@@ -1914,7 +2152,7 @@
         renderShopUI();
         renderCodesUI();
         renderAdminCodesUI();
-        syncCodesFromFirebase();
+        syncFromFirebase();
         animate();
     </script>
 </body>
